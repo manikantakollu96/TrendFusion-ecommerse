@@ -26,6 +26,7 @@ const notificationRouter = require('./modules/notifications/notification.routes'
 const customerRouter = require('./modules/customer/customer.routes');
 const publicBannerRouter = require('./modules/banners/public-banner.routes');
 const mediaRouter = require('./modules/media/media.routes');
+const chatRouter = require('./modules/chat/chat.routes');
 
 // Validate all runtime configuration before accepting requests.
 getEnv();
@@ -80,6 +81,7 @@ app.use('/api/v1', async (req, res, next) => {
   }
   return next();
 });
+app.use('/api/v1/chat', chatRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/products', productRouter);
 app.use('/api/v1/banners', publicBannerRouter);

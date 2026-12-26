@@ -9,6 +9,7 @@
 - Configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in every Vercel environment. These back the API, authentication, and media rate limits across isolated Function instances. Requests fail closed if the shared limiter is unavailable.
 - Configure the existing SMTP variables using an external SMTP provider. Cloudinary uploads require all three existing Cloudinary credentials; public image proxying requires the cloud name.
 - Configure Razorpay test credentials only. The environment schema rejects a non-placeholder key ID unless it starts with `rzp_test_`; the application does not accept Live mode.
+- To enable the stateless FAQ/product chatbot, configure `GEMINI_API_KEY` on the backend only. `GEMINI_API_URL` and `GEMINI_MODEL` default to Google's OpenAI-compatible chat completions endpoint and `gemini-3.1-flash-lite`, which Google currently lists with free-tier text input and output. Keep the Google AI Studio project on the Free tier and do not attach billing; free-tier access and quotas remain subject to Google's project eligibility and rate limits. The provider URL must use HTTPS when a key is configured. Without `GEMINI_API_KEY`, `/api/v1/chat` responds with a controlled 503 and the rest of the API remains available.
 
 ## Existing feature constraints
 

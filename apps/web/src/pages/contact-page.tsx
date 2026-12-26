@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     question: 'Can I cancel my order?',
-    answer: 'Orders can be cancelled before shipment. Once shipped, cancellation may not be available.',
+    answer: 'Orders can be cancelled only while the order is PENDING and fulfillment has not started.',
   },
   {
     question: 'How do I contact support?',

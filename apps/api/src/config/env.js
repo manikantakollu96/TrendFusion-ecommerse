@@ -49,6 +49,9 @@ function getEnv() {
     CLOUDINARY_API_SECRET: z.string().default(''),
     UPSTASH_REDIS_REST_URL: z.string().url().optional().or(z.literal('')),
     UPSTASH_REDIS_REST_TOKEN: z.string().optional().or(z.literal('')),
+    GEMINI_API_KEY: z.string().optional().or(z.literal('')),
+    GEMINI_API_URL: z.string().url().default('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'),
+    GEMINI_MODEL: z.string().trim().min(1).max(120).default('gemini-3.1-flash-lite'),
   });
 
   const parsed = schema.safeParse(process.env);
@@ -71,6 +74,9 @@ function getEnv() {
   }
   if (rateLimitUrl && new URL(rateLimitUrl).protocol !== 'https:') {
     throw new Error('UPSTASH_REDIS_REST_URL must use HTTPS');
+  }
+  if (parsed.data.GEMINI_API_KEY && new URL(parsed.data.GEMINI_API_URL).protocol !== 'https:') {
+    throw new Error('GEMINI_API_URL must use HTTPS when GEMINI_API_KEY is configured');
   }
   if (process.env.VERCEL === '1' && (!rateLimitUrl || !rateLimitToken)) {
     throw new Error('Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN for shared Vercel rate limiting');
@@ -120,6 +126,12 @@ function getEnv() {
     rateLimitStore: rateLimitUrl && rateLimitToken
       ? { url: rateLimitUrl, token: rateLimitToken }
       : null,
+    ai: {
+      apiKey: parsed.data.GEMINI_API_KEY || '',
+      apiUrl: parsed.data.GEMINI_API_URL,
+      model: parsed.data.GEMINI_MODEL,
+      configured: Boolean(parsed.data.GEMINI_API_KEY),
+    },
   };
 
   return cached;

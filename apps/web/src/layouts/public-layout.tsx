@@ -7,6 +7,7 @@ import { useGetProductsQuery } from '@/features/catalog/catalog.api';
 import type { Audience, Product } from '@/features/catalog/catalog.types';
 import { useGetCartQuery, useGetWishlistQuery } from '@/features/account/account.api';
 import { CloudinaryImage } from '@/components/cloudinary-image';
+import { ChatWidget } from '@/components/chat-widget';
 
 function SearchSuggestions({ query, products, isFetching, isError, onSelect }: {
   query: string;
@@ -151,5 +152,6 @@ export function PublicLayout() {
       </div>
       <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45">© {new Date().getFullYear()} TrendFusion Marketplace. All rights reserved.</div>
     </footer>
+    <ChatWidget/>
   </div>;
 }

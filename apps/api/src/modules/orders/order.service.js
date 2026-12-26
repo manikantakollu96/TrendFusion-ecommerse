@@ -87,21 +87,30 @@ function resolveCouponDiscount(coupon, subtotalMinorUnits, currency, now = new D
   return Math.min(discount, subtotalMinorUnits);
 }
 
-async function listAvailableCoupons() {
+async function listAvailableCoupons(requestedCode) {
   const now = new Date();
+  const normalizedCode = typeof requestedCode === 'string' ? requestedCode.trim().toUpperCase() : '';
   const coupons = await Coupon.find({
+    ...(normalizedCode ? { code: normalizedCode } : {}),
     isActive: true,
     startsAt: { $lte: now },
     expiresAt: { $gt: now },
-  }).select('code currency discountType discountValue minimumOrderMinorUnits').sort({ expiresAt: 1, code: 1 }).lean();
+    $or: [
+      { usageLimit: null },
+      { $expr: { $lt: ['$usageCount', '$usageLimit'] } },
+    ],
+  }).select('code description currency discountType discountValue minimumOrderMinorUnits maximumDiscountMinorUnits expiresAt').sort({ expiresAt: 1, code: 1 }).lean();
   return {
     items: coupons.map((coupon) => ({
       id: String(coupon._id),
       code: coupon.code,
+      description: coupon.description,
       currency: coupon.currency,
       discountType: coupon.discountType,
       discountValue: coupon.discountValue,
       minimumOrderMinorUnits: coupon.minimumOrderMinorUnits,
+      maximumDiscountMinorUnits: coupon.maximumDiscountMinorUnits,
+      expiresAt: coupon.expiresAt,
     })),
   };
 }
@@ -285,6 +294,21 @@ async function listCustomerOrders(userId, query) {
     Order.countDocuments(filter),
   ]);
   return pagination(orders.map((order) => orderDto(order)), total, query.page, query.limit);
+}
+
+async function countCustomerOrders(userId) {
+  return Order.countDocuments({ user: userId });
+}
+
+async function listCustomerChatOrders(userId, { limit = 5, orderNumber } = {}) {
+  const safeLimit = Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 5) : 5;
+  const filter = { user: userId };
+  if (orderNumber) filter.orderNumber = orderNumberPrefix(orderNumber);
+  return Order.find(filter)
+    .select('orderNumber status createdAt items.productName items.fulfillmentStatus items.trackingNumber -_id')
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(safeLimit)
+    .lean();
 }
 
 async function getCustomerOrder(userId, orderId) {
@@ -472,6 +496,6 @@ async function getAdminOrder(orderId) {
 }
 
 module.exports = {
-  listAvailableCoupons, quoteCheckout, checkout, listCustomerOrders, getCustomerOrder, reorderCustomerOrder, cancelCustomerOrder,
+  listAvailableCoupons, quoteCheckout, checkout, listCustomerOrders, countCustomerOrders, listCustomerChatOrders, getCustomerOrder, reorderCustomerOrder, cancelCustomerOrder,
   confirmRazorpayPayment, listSellerOrders, updateSellerFulfillment, listAdminOrders, getAdminOrder,
 };

@@ -27,6 +27,10 @@ async function getWishlist(userId, { page = 1, limit = 20 } = {}) {
   return { items, count: total, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
+async function countWishlistItems(userId) {
+  return Wishlist.countDocuments({ user: userId });
+}
+
 async function addProduct(userId, productId) {
   const product = await Product.findOne({ _id: productId, deletedAt: null, approvalStatus: 'approved', isPublished: true }).select('seller').lean();
   if (!product) unavailable();
@@ -41,4 +45,4 @@ async function removeProduct(userId, productId) {
   return getWishlist(userId);
 }
 
-module.exports = { getWishlist, addProduct, removeProduct };
+module.exports = { getWishlist, countWishlistItems, addProduct, removeProduct };

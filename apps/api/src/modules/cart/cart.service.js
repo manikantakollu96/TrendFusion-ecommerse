@@ -63,6 +63,11 @@ async function getCart(userId) {
   };
 }
 
+async function getItemCount(userId) {
+  const cart = await Cart.findOne({ user: userId }).select('items.quantity').lean();
+  return (cart?.items || []).reduce((sum, item) => sum + item.quantity, 0);
+}
+
 async function addItem(userId, { productId, variantId, quantity }) {
   const session = await mongoose.startSession();
   try {
@@ -142,4 +147,4 @@ async function clearCart(userId) {
   return getCart(userId);
 }
 
-module.exports = { getCart, addItem, addItems, updateItem, removeItem, clearCart };
+module.exports = { getCart, getItemCount, addItem, addItems, updateItem, removeItem, clearCart };
